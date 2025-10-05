@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace CourseService.Persistence.Extensions
+namespace CourseService.Persistence.Extensions;
+
+public static class ServiceCollectionExtensions
 {
-    internal class ServiceCollectionExtensions
+    public static IServiceCollection AddPersistence(this IServiceCollection services)
     {
+
+        return services;
     }
 }
