@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+    <Folder Include="Extensions\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CourseService.Application\CourseService.Application.csproj" />
+    <ProjectReference Include="..\CourseService.Domain\CourseService.Domain.csproj" />
+    <ProjectReference Include="..\CourseService.Infrastructure\CourseService.Infrastructure.csproj" />
+    <ProjectReference Include="..\CourseService.Persistence\CourseService.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>
