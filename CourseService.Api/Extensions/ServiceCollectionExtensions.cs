@@ -20,7 +20,7 @@ public static class ServiceCollectionExtensions
             {
                 Title = "CourseService API",
                 Version = "v1",
-                Description = "API for managing users",
+                Description = "API for managing courses",
                 Contact = new OpenApiContact
                 {
                     Name = "CourseService Team",

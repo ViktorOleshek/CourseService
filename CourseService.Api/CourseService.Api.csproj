@@ -15,10 +15,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Folder Include="Controllers\" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<ProjectReference Include="..\..\Shared\Shared.Protos\Shared.Protos.csproj" />
 		<ProjectReference Include="..\CourseService.Application\CourseService.Application.csproj" />
 		<ProjectReference Include="..\CourseService.Domain\CourseService.Domain.csproj" />
