@@ -9,8 +9,6 @@
 
   <ItemGroup>
     <Folder Include="Abstraction\Services\" />
-    <Folder Include="Abstraction\Repositories\" />
-    <Folder Include="Entities\" />
     <Folder Include="Constants\" />
   </ItemGroup>
 
