@@ -1,4 +1,4 @@
-﻿using CourseService.Domain.Abstraction.Repositories;
+using CourseService.Domain.Abstraction.Repositories;
 using CourseService.Persistence.Data;
 using CourseService.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +20,7 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddScoped<ICourseRepository, CourseRepository>();
+        services.AddScoped<ICourseEnrollmentRepository, CourseEnrollmentRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         return services;
     }

@@ -21,7 +21,13 @@
 - `PUT /api/courses/{id}` - Оновити курс
 - `DELETE /api/courses/{id}` - Видалити курс
 - `GET /api/courses/{id}` - Отримати курс за ID
+
+#### Student Enrollment
+- `POST /api/courses/{courseId}/enroll/{studentId}` - Записати студента на курс
+- `DELETE /api/courses/{courseId}/unenroll/{studentId}` - Відписати студента від курсу
 - `GET /api/courses/{id}/students` - Отримати список ID студентів курсу
+
+#### Teacher Assignment
 - `GET /api/courses/{courseId}/is-teacher-assigned?teacherUserId={id}` - Перевірити чи призначений викладач до курсу
 
 ### Commands
@@ -34,7 +40,7 @@
 - Використовує UnitOfWork з транзакціями
 
 #### UpdateCourseCommand
-Оновлює назву курсу.
+Оновлює курс (тільки надані поля).
 
 **Handler**: `UpdateCourseCommandHandler`
 - Перевіряє існування курсу
@@ -47,18 +53,35 @@
 - Перевіряє існування курсу
 - Використовує транзакції
 
+#### EnrollStudentCommand
+Записує студента на курс.
+
+**Handler**: `EnrollStudentCommandHandler`
+- Перевіряє існування курсу
+- Перевіряє чи вже записаний студент
+- Використовує транзакції
+
+#### UnenrollStudentCommand
+Відписує студента від курсу.
+
+**Handler**: `UnenrollStudentCommandHandler`
+- Перевіряє чи студент записаний на курс
+- Використовує транзакції
+
 ### Queries
 
 #### GetCourseByIdQuery
-Повертає DTO курсу за ID.
+Повертає DTO курсу за ID з інформацією про записаних студентів.
 
 **Handler**: `GetCourseByIdQueryHandler`
 - Використовує AutoMapper для маппінгу в DTO
+- Завантажує StudentIds через CourseEnrollment
 
 #### GetStudentIdsByCourseQuery
 Повертає список ID студентів, які записані на курс.
 
 **Handler**: `GetStudentIdsByCourseQueryHandler`
+- Використовує CourseEnrollmentRepository
 
 #### IsTeacherAssignedToCourseQuery
 Перевіряє чи призначений викладач до курсу.
@@ -75,9 +98,20 @@ public class Course : BaseEntity<int>
     public string Name { get; set; }
     public string? Description { get; set; }
     public int TeacherUserId { get; set; }
-    public List<int> StudentIds { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
+}
+```
+
+### CourseEnrollment (проміжна сутність для Many-to-Many)
+```csharp
+public class CourseEnrollment : BaseEntity<int>
+{
+    public int CourseId { get; set; }
+    public Course Course { get; set; }
+    public int StudentId { get; set; }
+    public User Student { get; set; }
+    public DateTime EnrolledAt { get; set; }
 }
 ```
 
@@ -102,7 +136,7 @@ public class CourseDto
 
 ### CourseMappingProfile
 - `AddCourseCommand` → `Course`
-- `Course` → `CourseDto`
+- `Course` → `CourseDto` (з ігноруванням StudentIds для ручного заповнення)
 
 ## База даних
 
@@ -110,6 +144,10 @@ public class CourseDto
 ```
 Host=localhost;Port=5432;Database=StudentPerformanceSystem.CourseDb;Username=postgres;Password=Qwe123123*
 ```
+
+### Таблиці
+- **Courses** - основна інформація про курси
+- **CourseEnrollments** - зв'язок Many-to-Many між курсами та студентами
 
 ## Порти
 
@@ -130,16 +168,17 @@ Host=localhost;Port=5432;Database=StudentPerformanceSystem.CourseDb;Username=pos
 ```bash
 POST /api/courses
 {
-  "name": "Математика 101"
+  "name": "Математика 101",
+  "description": "Основи математики",
+  "teacherUserId": 1,
+  "startDate": "2024-01-15T00:00:00Z",
+  "endDate": "2024-06-15T00:00:00Z"
 }
 ```
 
-### Приклад оновлення курсу
+### Приклад запису студента на курс
 ```bash
-PUT /api/courses/1
-{
-  "newName": "Вища математика 101"
-}
+POST /api/courses/1/enroll/2
 ```
 
 ### Приклад отримання курсу

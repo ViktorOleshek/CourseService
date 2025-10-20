@@ -1,6 +1,8 @@
 using CourseService.Api.Models;
 using CourseService.Application.Commands.AddCourse;
 using CourseService.Application.Commands.DeleteCourse;
+using CourseService.Application.Commands.EnrollStudent;
+using CourseService.Application.Commands.UnenrollStudent;
 using CourseService.Application.Commands.UpdateCourse;
 using CourseService.Application.Queries.GetCourseById;
 using CourseService.Application.Queries.GetStudentIdsByCourse;
@@ -24,7 +26,14 @@ public class CourseController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<int>> Add([FromBody] AddCourseRequest req, CancellationToken ct)
     {
-        var result = await _mediator.Send(new AddCourseCommand(req.Name), ct);
+        var result = await _mediator.Send(new AddCourseCommand(
+            req.Name,
+            req.Description,
+            req.TeacherUserId,
+            req.StudentIds,
+            req.StartDate,
+            req.EndDate
+        ), ct);
         if (result.IsFailed)
             return BadRequest(result.Errors.First().Message);
 
@@ -34,7 +43,15 @@ public class CourseController : ControllerBase
     [HttpPut("{id}")]
     public async Task<ActionResult> Update([FromRoute] int id, [FromBody] UpdateCourseRequest req, CancellationToken ct)
     {
-        var result = await _mediator.Send(new UpdateCourseCommand(id, req.NewName), ct);
+        var result = await _mediator.Send(new UpdateCourseCommand(
+            id,
+            req.NewName,
+            req.Description,
+            req.TeacherUserId,
+            req.StudentIds,
+            req.StartDate,
+            req.EndDate
+        ), ct);
         if (result.IsFailed)
             return BadRequest(result.Errors.First().Message);
 
@@ -69,6 +86,26 @@ public class CourseController : ControllerBase
             return NotFound(result.Errors.First().Message);
 
         return Ok(result.Value);
+    }
+
+    [HttpPost("{courseId}/enroll/{studentId}")]
+    public async Task<ActionResult> EnrollStudent([FromRoute] int courseId, [FromRoute] int studentId, CancellationToken ct)
+    {
+        var result = await _mediator.Send(new EnrollStudentCommand(courseId, studentId), ct);
+        if (result.IsFailed)
+            return BadRequest(result.Errors.First().Message);
+
+        return Ok();
+    }
+
+    [HttpDelete("{courseId}/unenroll/{studentId}")]
+    public async Task<ActionResult> UnenrollStudent([FromRoute] int courseId, [FromRoute] int studentId, CancellationToken ct)
+    {
+        var result = await _mediator.Send(new UnenrollStudentCommand(courseId, studentId), ct);
+        if (result.IsFailed)
+            return BadRequest(result.Errors.First().Message);
+
+        return Ok();
     }
 
     [HttpGet("{courseId}/is-teacher-assigned")]

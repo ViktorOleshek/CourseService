@@ -8,11 +8,13 @@ namespace CourseService.Application.Queries.GetCourseById;
 public class GetCourseByIdQueryHandler : IRequestHandler<GetCourseByIdQuery, Result<CourseDto>>
 {
     private readonly ICourseRepository _courses;
+    private readonly ICourseEnrollmentRepository _enrollments;
     private readonly IMapper _mapper;
 
-    public GetCourseByIdQueryHandler(ICourseRepository courses, IMapper mapper)
+    public GetCourseByIdQueryHandler(ICourseRepository courses, ICourseEnrollmentRepository enrollments, IMapper mapper)
     {
         _courses = courses;
+        _enrollments = enrollments;
         _mapper = mapper;
     }
 
@@ -22,7 +24,10 @@ public class GetCourseByIdQueryHandler : IRequestHandler<GetCourseByIdQuery, Res
         if (course is null)
             return Result.Fail("Course not found");
 
+        var enrollments = await _enrollments.GetByCourseIdAsync(request.Id, cancellationToken);
         var dto = _mapper.Map<CourseDto>(course);
+        dto.StudentIds = enrollments.Select(e => e.StudentId).ToList();
+
         return Result.Ok(dto);
     }
 }

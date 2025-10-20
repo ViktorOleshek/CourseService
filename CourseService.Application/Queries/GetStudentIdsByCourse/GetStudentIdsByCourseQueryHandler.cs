@@ -6,19 +6,20 @@ namespace CourseService.Application.Queries.GetStudentIdsByCourse;
 
 public class GetStudentIdsByCourseQueryHandler : IRequestHandler<GetStudentIdsByCourseQuery, Result<IReadOnlyList<int>>>
 {
-    private readonly ICourseRepository _courses;
+    private readonly ICourseEnrollmentRepository _enrollments;
 
-    public GetStudentIdsByCourseQueryHandler(ICourseRepository courses)
+    public GetStudentIdsByCourseQueryHandler(ICourseEnrollmentRepository enrollments)
     {
-        _courses = courses;
+        _enrollments = enrollments;
     }
 
     public async Task<Result<IReadOnlyList<int>>> Handle(GetStudentIdsByCourseQuery request, CancellationToken cancellationToken)
     {
-        var course = await _courses.GetByIdAsync(request.CourseId, cancellationToken);
-        if (course is null)
+        var enrollments = await _enrollments.GetByCourseIdAsync(request.CourseId, cancellationToken);
+        if (!enrollments.Any())
             return Result.Fail("Course not found");
 
-        return Result.Ok<IReadOnlyList<int>>(course.StudentIds.AsReadOnly());
+        var studentIds = enrollments.Select(e => e.StudentId).ToList();
+        return Result.Ok<IReadOnlyList<int>>(studentIds.AsReadOnly());
     }
 }
