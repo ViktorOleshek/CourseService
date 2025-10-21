@@ -11,8 +11,7 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-
-    public static IServiceCollection AddSwagger(this IServiceCollection services)
+    private static IServiceCollection AddSwagger(this IServiceCollection services)
     {
         services.AddSwaggerGen(c =>
         {

@@ -22,22 +22,12 @@ public class AddCourseCommandHandler : IRequestHandler<AddCourseCommand, Result<
 
     public async Task<Result<int>> Handle(AddCourseCommand request, CancellationToken cancellationToken)
     {
-        // Validate teacher exists and is a teacher
-        var teacherExists = await _userGrpcClient.UserExistsAsync(request.TeacherUserId, cancellationToken);
-        if (!teacherExists)
-            return Result.Fail("Teacher not found");
-
         var isTeacher = await _userGrpcClient.IsUserTeacherAsync(request.TeacherUserId, cancellationToken);
         if (!isTeacher)
             return Result.Fail("User is not a teacher");
 
-        // Validate all students exist and are students
         foreach (var studentId in request.StudentIds)
         {
-            var studentExists = await _userGrpcClient.UserExistsAsync(studentId, cancellationToken);
-            if (!studentExists)
-                return Result.Fail($"Student {studentId} not found");
-
             var isStudent = await _userGrpcClient.IsUserStudentAsync(studentId, cancellationToken);
             if (!isStudent)
                 return Result.Fail($"User {studentId} is not a student");
@@ -50,19 +40,18 @@ public class AddCourseCommandHandler : IRequestHandler<AddCourseCommand, Result<
             await _uow.BeginTransactionAsync(cancellationToken);
 
             await _uow.Courses.AddAsync(course, cancellationToken);
+            await _uow.SaveChangesAsync(cancellationToken);
 
-            // Add enrollments for students
             foreach (var studentId in request.StudentIds)
             {
                 var enrollment = new CourseEnrollment
                 {
                     CourseId = course.Id,
                     StudentId = studentId,
-                    EnrolledAt = DateTime.UtcNow
+                    EnrolledAt = DateTime.UtcNow,
                 };
                 await _uow.CourseEnrollments.AddAsync(enrollment, cancellationToken);
             }
-
             await _uow.SaveChangesAsync(cancellationToken);
 
             await _uow.CommitTransactionAsync(cancellationToken);

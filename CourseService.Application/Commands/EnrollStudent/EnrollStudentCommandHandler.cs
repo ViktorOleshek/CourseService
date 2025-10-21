@@ -24,11 +24,6 @@ public class EnrollStudentCommandHandler : IRequestHandler<EnrollStudentCommand,
         if (course is null)
             return Result.Fail("Course not found");
 
-        // Check if user exists and is a student
-        var userExists = await _userGrpcClient.UserExistsAsync(request.StudentId, cancellationToken);
-        if (!userExists)
-            return Result.Fail("Student not found");
-
         var isStudent = await _userGrpcClient.IsUserStudentAsync(request.StudentId, cancellationToken);
         if (!isStudent)
             return Result.Fail("User is not a student");

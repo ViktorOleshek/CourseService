@@ -36,11 +36,6 @@ public class UpdateCourseCommandHandler : IRequestHandler<UpdateCourseCommand, R
                 course.Description = request.Description;
             if (request.TeacherUserId.HasValue)
             {
-                // Validate teacher exists and is a teacher
-                var teacherExists = await _userGrpcClient.UserExistsAsync(request.TeacherUserId.Value, cancellationToken);
-                if (!teacherExists)
-                    return Result.Fail("Teacher not found");
-
                 var isTeacher = await _userGrpcClient.IsUserTeacherAsync(request.TeacherUserId.Value, cancellationToken);
                 if (!isTeacher)
                     return Result.Fail("User is not a teacher");
@@ -53,10 +48,6 @@ public class UpdateCourseCommandHandler : IRequestHandler<UpdateCourseCommand, R
                 // Validate all students exist and are students
                 foreach (var studentId in request.StudentIds)
                 {
-                    var studentExists = await _userGrpcClient.UserExistsAsync(studentId, cancellationToken);
-                    if (!studentExists)
-                        return Result.Fail($"Student {studentId} not found");
-
                     var isStudent = await _userGrpcClient.IsUserStudentAsync(studentId, cancellationToken);
                     if (!isStudent)
                         return Result.Fail($"User {studentId} is not a student");

@@ -19,35 +19,6 @@ public class UserGrpcClient : IUserGrpcClient
         _logger = logger;
     }
 
-    public async Task<bool> UserExistsAsync(int userId, CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            _logger.LogInformation("Checking if user exists: {UserId}", userId);
-
-            var request = new GetUserByIdRequest { UserId = userId };
-            var response = await _client.GetUserByIdAsync(request, cancellationToken: cancellationToken);
-
-            _logger.LogInformation("User exists: {UserId}", userId);
-            return response != null;
-        }
-        catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)
-        {
-            _logger.LogWarning("User not found: {UserId}", userId);
-            return false;
-        }
-        catch (RpcException ex)
-        {
-            _logger.LogError(ex, "gRPC error while checking if user exists: {UserId}", userId);
-            return false;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Unexpected error while checking if user exists: {UserId}", userId);
-            return false;
-        }
-    }
-
     public async Task<bool> IsUserStudentAsync(int userId, CancellationToken cancellationToken = default)
     {
         try
