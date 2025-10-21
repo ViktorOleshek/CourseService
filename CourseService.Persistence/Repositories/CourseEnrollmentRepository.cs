@@ -12,7 +12,7 @@ public class CourseEnrollmentRepository : BaseRepository<CourseEnrollment>, ICou
     public async Task<IReadOnlyList<CourseEnrollment>> GetByCourseIdAsync(int courseId, CancellationToken cancellationToken = default)
     {
         return await DbSet
-            .Include(x => x.Student)
+            .Include(x => x.Course)
             .Where(x => x.CourseId == courseId)
             .ToListAsync(cancellationToken);
     }

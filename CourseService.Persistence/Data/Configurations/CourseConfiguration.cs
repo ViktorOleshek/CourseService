@@ -21,14 +21,6 @@ public class CourseConfiguration
         builder.Property(x => x.TeacherUserId)
             .IsRequired();
 
-        builder.Property(x => x.StudentIds)
-            .HasConversion(
-                v => string.Join(',', v),
-                v => v.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                    .Select(int.Parse)
-                    .ToList())
-            .HasColumnName("StudentIds");
-
         builder.Property(x => x.StartDate);
 
         builder.Property(x => x.EndDate);

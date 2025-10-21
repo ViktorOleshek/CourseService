@@ -3,6 +3,7 @@ using CourseService.Api.Grpc;
 using CourseService.Application.Extensions;
 using CourseService.Infrastructure.Extensions;
 using CourseService.Persistence.Extensions;
+using Shared.Protos.User;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -16,6 +17,18 @@ builder.Services.AddOpenApi();
 
 services.AddGrpc();
 services.AddGrpcReflection();
+
+// Add gRPC client for UserService
+services.AddGrpcClient<UserService.UserServiceClient>(options =>
+{
+    options.Address = new Uri("https://localhost:7006"); // UserService HTTPS port
+});
+
+// Add gRPC client for CourseService (for UserService to call back)
+services.AddGrpcClient<Shared.Protos.Course.CourseService.CourseServiceClient>(options =>
+{
+    options.Address = new Uri("https://localhost:7253"); // CourseService HTTPS port
+});
 
 services.AddPersistence(configuration)
         .AddInfrastructure(configuration)
