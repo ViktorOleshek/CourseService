@@ -40,13 +40,15 @@ public class CourseController : ControllerBase
     [Authorize(Roles = "Admin,Teacher")]
     public async Task<ActionResult<int>> Add([FromBody] AddCourseRequest req, CancellationToken ct)
     {
+        var userRole = User.FindFirst("http://schemas.microsoft.com/ws/2008/06/identity/claims/role")?.Value ?? "";
         var result = await _mediator.Send(new AddCourseCommand(
             req.Name,
             req.Description,
             req.TeacherUserId,
             req.StudentIds,
             req.StartDate,
-            req.EndDate
+            req.EndDate,
+            userRole
         ), ct);
         if (result.IsFailed)
             return BadRequest(result.Errors.First().Message);
@@ -58,6 +60,7 @@ public class CourseController : ControllerBase
     [Authorize(Roles = "Admin,Teacher")]
     public async Task<ActionResult> Update([FromRoute] int id, [FromBody] UpdateCourseRequest req, CancellationToken ct)
     {
+        var userRole = User.FindFirst("http://schemas.microsoft.com/ws/2008/06/identity/claims/role")?.Value ?? "";
         var result = await _mediator.Send(new UpdateCourseCommand(
             id,
             req.NewName,
@@ -65,7 +68,8 @@ public class CourseController : ControllerBase
             req.TeacherUserId,
             req.StudentIds,
             req.StartDate,
-            req.EndDate
+            req.EndDate,
+            userRole
         ), ct);
         if (result.IsFailed)
             return BadRequest(result.Errors.First().Message);

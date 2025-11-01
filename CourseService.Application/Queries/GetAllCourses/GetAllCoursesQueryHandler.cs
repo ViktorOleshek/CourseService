@@ -17,17 +17,25 @@ public class GetAllCoursesQueryHandler : IRequestHandler<GetAllCoursesQuery, Res
     public async Task<Result<List<CourseDto>>> Handle(GetAllCoursesQuery request, CancellationToken cancellationToken)
     {
         var courses = await _uow.Courses.GetAllAsync(cancellationToken);
-        var courseDtos = courses.Select(c => new CourseDto
+        var courseDtos = new List<CourseDto>();
+        
+        foreach (var course in courses)
         {
-            Id = c.Id,
-            Name = c.Name,
-            Description = c.Description,
-            TeacherUserId = c.TeacherUserId,
-            StudentIds = c.StudentIds?.ToList() ?? new(),
-            StartDate = c.StartDate,
-            EndDate = c.EndDate,
-            CreatedAt = c.CreatedAt,
-        }).ToList();
+            var enrollments = await _uow.CourseEnrollments.GetByCourseIdAsync(course.Id, cancellationToken);
+            var studentIds = enrollments.Select(e => e.StudentId).ToList();
+            
+            courseDtos.Add(new CourseDto
+            {
+                Id = course.Id,
+                Name = course.Name,
+                Description = course.Description,
+                TeacherUserId = course.TeacherUserId,
+                StudentIds = studentIds,
+                StartDate = course.StartDate,
+                EndDate = course.EndDate,
+                CreatedAt = course.CreatedAt,
+            });
+        }
         
         return Result.Ok(courseDtos);
     }

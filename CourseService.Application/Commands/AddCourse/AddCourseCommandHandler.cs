@@ -22,10 +22,6 @@ public class AddCourseCommandHandler : IRequestHandler<AddCourseCommand, Result<
 
     public async Task<Result<int>> Handle(AddCourseCommand request, CancellationToken cancellationToken)
     {
-        var isTeacher = await _userGrpcClient.IsUserTeacherAsync(request.TeacherUserId, cancellationToken);
-        if (!isTeacher)
-            return Result.Fail("User is not a teacher");
-
         foreach (var studentId in request.StudentIds)
         {
             var isStudent = await _userGrpcClient.IsUserStudentAsync(studentId, cancellationToken);
@@ -34,6 +30,12 @@ public class AddCourseCommandHandler : IRequestHandler<AddCourseCommand, Result<
         }
 
         var course = _mapper.Map<Course>(request);
+        
+        // Convert dates to UTC to avoid PostgreSQL "Unspecified" kind error
+        if (course.StartDate.HasValue && course.StartDate.Value.Kind != DateTimeKind.Utc)
+            course.StartDate = course.StartDate.Value.ToUniversalTime();
+        if (course.EndDate.HasValue && course.EndDate.Value.Kind != DateTimeKind.Utc)
+            course.EndDate = course.EndDate.Value.ToUniversalTime();
 
         try
         {

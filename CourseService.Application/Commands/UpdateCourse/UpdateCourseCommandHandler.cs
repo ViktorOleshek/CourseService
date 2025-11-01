@@ -29,17 +29,12 @@ public class UpdateCourseCommandHandler : IRequestHandler<UpdateCourseCommand, R
         {
             await _uow.BeginTransactionAsync(cancellationToken);
 
-            // Update only provided fields
             if (request.NewName != null)
                 course.Name = request.NewName;
             if (request.Description != null)
                 course.Description = request.Description;
             if (request.TeacherUserId.HasValue)
             {
-                var isTeacher = await _userGrpcClient.IsUserTeacherAsync(request.TeacherUserId.Value, cancellationToken);
-                if (!isTeacher)
-                    return Result.Fail("User is not a teacher");
-
                 course.TeacherUserId = request.TeacherUserId.Value;
             }
 
@@ -74,9 +69,15 @@ public class UpdateCourseCommandHandler : IRequestHandler<UpdateCourseCommand, R
             }
 
             if (request.StartDate.HasValue)
-                course.StartDate = request.StartDate.Value;
+            {
+                var startDate = request.StartDate.Value;
+                course.StartDate = startDate.Kind != DateTimeKind.Utc ? startDate.ToUniversalTime() : startDate;
+            }
             if (request.EndDate.HasValue)
-                course.EndDate = request.EndDate.Value;
+            {
+                var endDate = request.EndDate.Value;
+                course.EndDate = endDate.Kind != DateTimeKind.Utc ? endDate.ToUniversalTime() : endDate;
+            }
 
             _uow.Courses.Update(course);
             await _uow.SaveChangesAsync(cancellationToken);

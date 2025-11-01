@@ -10,5 +10,6 @@ public record UpdateCourseCommand(
     int? TeacherUserId,
     List<int>? StudentIds,
     DateTime? StartDate,
-    DateTime? EndDate
+    DateTime? EndDate,
+    string UserRole
 ) : IRequest<Result>;
