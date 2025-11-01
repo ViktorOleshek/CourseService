@@ -1,7 +1,6 @@
 using CourseService.Domain.Abstraction.Services;
-using Grpc.Core;
 using Microsoft.Extensions.Logging;
-using Shared.Protos.User;
+using Shared.Abstractions.Constants;
 using static Shared.Protos.User.UserService;
 
 namespace CourseService.Infrastructure.Services.GrpcServices;
@@ -9,13 +8,16 @@ namespace CourseService.Infrastructure.Services.GrpcServices;
 public class UserGrpcClient : IUserGrpcClient
 {
     private readonly UserServiceClient _client;
+    private readonly IAuthGrpcClient _authGrpcClient;
     private readonly ILogger<UserGrpcClient> _logger;
 
     public UserGrpcClient(
         UserServiceClient client,
+        IAuthGrpcClient authGrpcClient,
         ILogger<UserGrpcClient> logger)
     {
         _client = client;
+        _authGrpcClient = authGrpcClient;
         _logger = logger;
     }
 
@@ -25,25 +27,16 @@ public class UserGrpcClient : IUserGrpcClient
         {
             _logger.LogInformation("Checking if user is student: {UserId}", userId);
 
-            var request = new GetUserByIdRequest { UserId = userId };
-            var response = await _client.GetUserByIdAsync(request, cancellationToken: cancellationToken);
-
-            if (response == null)
-                return false;
-
-            var isStudent = response.Role.ToLower() == "student";
+            var role = await _authGrpcClient.GetUserRoleAsync(userId, cancellationToken);
+            var isStudent = role == RoleConstants.Student;
+            
             _logger.LogInformation("User {UserId} is student: {IsStudent}", userId, isStudent);
 
             return isStudent;
         }
-        catch (RpcException ex)
-        {
-            _logger.LogError(ex, "gRPC error while checking if user is student: {UserId}", userId);
-            return false;
-        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Unexpected error while checking if user is student: {UserId}", userId);
+            _logger.LogError(ex, "Error while checking if user is student: {UserId}", userId);
             return false;
         }
     }
@@ -54,25 +47,16 @@ public class UserGrpcClient : IUserGrpcClient
         {
             _logger.LogInformation("Checking if user is teacher: {UserId}", userId);
 
-            var request = new GetUserByIdRequest { UserId = userId };
-            var response = await _client.GetUserByIdAsync(request, cancellationToken: cancellationToken);
-
-            if (response == null)
-                return false;
-
-            var isTeacher = response.Role.ToLower() == "teacher";
+            var role = await _authGrpcClient.GetUserRoleAsync(userId, cancellationToken);
+            var isTeacher = role == RoleConstants.Teacher;
+            
             _logger.LogInformation("User {UserId} is teacher: {IsTeacher}", userId, isTeacher);
 
             return isTeacher;
         }
-        catch (RpcException ex)
-        {
-            _logger.LogError(ex, "gRPC error while checking if user is teacher: {UserId}", userId);
-            return false;
-        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Unexpected error while checking if user is teacher: {UserId}", userId);
+            _logger.LogError(ex, "Error while checking if user is teacher: {UserId}", userId);
             return false;
         }
     }

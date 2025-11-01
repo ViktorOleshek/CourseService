@@ -33,14 +33,9 @@ public class CourseGrpcClient : ICourseGrpcClient
 
             return isEnrolled;
         }
-        catch (RpcException ex)
-        {
-            _logger.LogError(ex, "gRPC error while checking student enrollment: student {StudentId}, course {CourseId}", studentId, courseId);
-            return false;
-        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Unexpected error while checking student enrollment: student {StudentId}, course {CourseId}", studentId, courseId);
+            _logger.LogError(ex, "Error while checking student enrollment: student {StudentId}, course {CourseId}", studentId, courseId);
             return false;
         }
     }

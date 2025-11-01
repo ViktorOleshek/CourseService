@@ -1,9 +1,11 @@
 using CourseService.Api.Extensions;
 using CourseService.Api.Grpc;
+using CourseService.Api.Middleware;
 using CourseService.Application.Extensions;
 using CourseService.Infrastructure.Extensions;
 using CourseService.Persistence.Extensions;
 using Shared.Protos.User;
+using Shared.Protos.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -24,6 +26,12 @@ services.AddGrpcClient<UserService.UserServiceClient>(options =>
     options.Address = new Uri("https://localhost:7006"); // UserService HTTPS port
 });
 
+// Add gRPC client for AuthService
+services.AddGrpcClient<AuthService.AuthServiceClient>(options =>
+{
+    options.Address = new Uri("https://localhost:7001"); // AuthService HTTPS port
+});
+
 // Add gRPC client for CourseService (for UserService to call back)
 services.AddGrpcClient<Shared.Protos.Course.CourseService.CourseServiceClient>(options =>
 {
@@ -33,7 +41,7 @@ services.AddGrpcClient<Shared.Protos.Course.CourseService.CourseServiceClient>(o
 services.AddPersistence(configuration)
         .AddInfrastructure(configuration)
         .AddApplication()
-        .AddApi();
+        .AddApi(configuration);
 
 var app = builder.Build();
 
@@ -52,6 +60,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Apply exception handling middleware
+app.UseExceptionHandling();
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

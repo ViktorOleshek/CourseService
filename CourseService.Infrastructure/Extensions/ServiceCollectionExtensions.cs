@@ -2,6 +2,7 @@ using CourseService.Domain.Abstraction.Services;
 using CourseService.Infrastructure.Services.GrpcServices;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using static Shared.Protos.Auth.AuthService;
 
 namespace CourseService.Infrastructure.Extensions;
 
@@ -13,8 +14,16 @@ public static class ServiceCollectionExtensions
     {
         services.AddOptions();
 
+        // Configure gRPC client for Auth service
+        services.AddGrpcClient<AuthServiceClient>(o =>
+        {
+            var authServiceUrl = configuration["AuthService:Url"] ?? "https://localhost:5003";
+            o.Address = new Uri(authServiceUrl);
+        });
+
         services.AddScoped<IUserGrpcClient, UserGrpcClient>();
         services.AddScoped<ICourseGrpcClient, CourseGrpcClient>();
+        services.AddScoped<IAuthGrpcClient, AuthGrpcClient>();
 
         return services;
     }

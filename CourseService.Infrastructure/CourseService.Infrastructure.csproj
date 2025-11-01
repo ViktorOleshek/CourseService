@@ -12,9 +12,12 @@
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.9" />
 		<PackageReference Include="Microsoft.Extensions.Options" Version="9.0.9" />
 		<PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="9.0.9" />
-	</ItemGroup>
+		<PackageReference Include="Grpc.Net.Client" Version="2.68.0" />
+        <PackageReference Include="Grpc.Net.ClientFactory" Version="2.68.0" />
+    </ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\Shared\Shared.Abstractions\Shared.Abstractions.csproj" />
 		<ProjectReference Include="..\..\Shared\Shared.Protos\Shared.Protos.csproj" />
 		<ProjectReference Include="..\CourseService.Domain\CourseService.Domain.csproj" />
 	</ItemGroup>
