@@ -4,10 +4,12 @@ using CourseService.Application.Commands.DeleteCourse;
 using CourseService.Application.Commands.EnrollStudent;
 using CourseService.Application.Commands.UnenrollStudent;
 using CourseService.Application.Commands.UpdateCourse;
+using CourseService.Application.Queries.GetAllCourses;
 using CourseService.Application.Queries.GetCourseById;
 using CourseService.Application.Queries.GetStudentIdsByCourse;
 using CourseService.Application.Queries.IsTeacherAssignedToCourse;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CourseService.Api.Controllers;
@@ -23,7 +25,19 @@ public class CourseController : ControllerBase
         _mediator = mediator;
     }
 
+    [HttpGet]
+    [Authorize]
+    public async Task<ActionResult<List<CourseDto>>> GetAll(CancellationToken ct)
+    {
+        var result = await _mediator.Send(new GetAllCoursesQuery(), ct);
+        if (result.IsFailed)
+            return BadRequest(result.Errors.First().Message);
+
+        return Ok(result.Value);
+    }
+
     [HttpPost]
+    [Authorize(Roles = "Admin,Teacher")]
     public async Task<ActionResult<int>> Add([FromBody] AddCourseRequest req, CancellationToken ct)
     {
         var result = await _mediator.Send(new AddCourseCommand(
@@ -41,6 +55,7 @@ public class CourseController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Roles = "Admin,Teacher")]
     public async Task<ActionResult> Update([FromRoute] int id, [FromBody] UpdateCourseRequest req, CancellationToken ct)
     {
         var result = await _mediator.Send(new UpdateCourseCommand(
@@ -59,6 +74,7 @@ public class CourseController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin,Teacher")]
     public async Task<ActionResult> Delete([FromRoute] int id, CancellationToken ct)
     {
         var result = await _mediator.Send(new DeleteCourseCommand(id), ct);

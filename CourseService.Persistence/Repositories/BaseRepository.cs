@@ -1,4 +1,4 @@
-﻿using CourseService.Domain.Abstraction.Repositories;
+using CourseService.Domain.Abstraction.Repositories;
 using CourseService.Persistence.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,6 +14,12 @@ public abstract class BaseRepository<TEntity>
     {
         DbContext = dbContext;
         DbSet = DbContext.Set<TEntity>();
+    }
+
+    public virtual async Task<List<TEntity>> GetAllAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await DbSet.ToListAsync(cancellationToken);
     }
 
     public virtual async Task<TEntity?> GetByIdAsync(
