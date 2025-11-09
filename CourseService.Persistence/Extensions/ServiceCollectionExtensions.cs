@@ -13,7 +13,7 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("CourseDb");
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
         if (!string.IsNullOrWhiteSpace(connectionString))
         {
             services.AddDbContext<CourseDbContext>(options => options.UseNpgsql(connectionString));
