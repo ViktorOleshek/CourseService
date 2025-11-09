@@ -4,8 +4,10 @@ using CourseService.Api.Middleware;
 using CourseService.Application.Extensions;
 using CourseService.Infrastructure.Extensions;
 using CourseService.Persistence.Extensions;
+using CourseService.Persistence.Data;
 using Shared.Protos.User;
 using Shared.Protos.Auth;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -19,6 +21,9 @@ builder.Services.AddOpenApi();
 
 services.AddGrpc();
 services.AddGrpcReflection();
+
+// Add health checks
+services.AddHealthChecks();
 
 // Add gRPC client for UserService
 services.AddGrpcClient<UserService.UserServiceClient>(options =>
@@ -45,6 +50,13 @@ services.AddPersistence(configuration)
 
 var app = builder.Build();
 
+// Apply database migrations
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<CourseDbContext>();
+    context.Database.Migrate();
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -58,7 +70,11 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+// Only use HTTPS redirection in development
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // Apply exception handling middleware
 app.UseExceptionHandling();
@@ -69,5 +85,8 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapGrpcService<CourseGrpcService>();
+
+// Map health check endpoint
+app.MapHealthChecks("/health");
 
 app.Run();
