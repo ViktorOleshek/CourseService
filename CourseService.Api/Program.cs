@@ -28,19 +28,40 @@ services.AddHealthChecks();
 // Add gRPC client for UserService
 services.AddGrpcClient<UserService.UserServiceClient>(options =>
 {
-    options.Address = new Uri("https://localhost:7006"); // UserService HTTPS port
+    options.Address = new Uri(configuration["GrpcServices:UserServiceUrl"] ?? "https://users:7006");
+    options.ChannelOptionsActions.Add(channelOptions =>
+    {
+        channelOptions.HttpHandler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+        };
+    });
 });
 
 // Add gRPC client for AuthService
 services.AddGrpcClient<AuthService.AuthServiceClient>(options =>
 {
-    options.Address = new Uri("https://localhost:7001"); // AuthService HTTPS port
+    options.Address = new Uri(configuration["GrpcServices:AuthServiceUrl"] ?? "https://auth:7001");
+    options.ChannelOptionsActions.Add(channelOptions =>
+    {
+        channelOptions.HttpHandler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+        };
+    });
 });
 
 // Add gRPC client for CourseService (for UserService to call back)
 services.AddGrpcClient<Shared.Protos.Course.CourseService.CourseServiceClient>(options =>
 {
-    options.Address = new Uri("https://localhost:7253"); // CourseService HTTPS port
+    options.Address = new Uri(configuration["GrpcServices:CourseServiceUrl"] ?? "https://courses:7253");
+    options.ChannelOptionsActions.Add(channelOptions =>
+    {
+        channelOptions.HttpHandler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+        };
+    });
 });
 
 services.AddPersistence(configuration)
