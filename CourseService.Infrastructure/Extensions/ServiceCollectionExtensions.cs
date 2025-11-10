@@ -17,7 +17,7 @@ public static class ServiceCollectionExtensions
         // Configure gRPC client for Auth service
         services.AddGrpcClient<AuthServiceClient>(o =>
         {
-            var authServiceUrl = configuration["AuthService:Url"] ?? "https://localhost:5003";
+            var authServiceUrl = configuration["GrpcServices:AuthServiceUrl"] ?? "https://localhost:7001";
             o.Address = new Uri(authServiceUrl);
         });
 
