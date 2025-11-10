@@ -19,6 +19,13 @@ public static class ServiceCollectionExtensions
         {
             var authServiceUrl = configuration["GrpcServices:AuthServiceUrl"] ?? "https://localhost:7001";
             o.Address = new Uri(authServiceUrl);
+        })
+        .ConfigurePrimaryHttpMessageHandler(() =>
+        {
+            var handler = new HttpClientHandler();
+            handler.ServerCertificateCustomValidationCallback = 
+                HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+            return handler;
         });
 
         services.AddScoped<IUserGrpcClient, UserGrpcClient>();
