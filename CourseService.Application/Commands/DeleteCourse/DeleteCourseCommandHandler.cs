@@ -25,6 +25,14 @@ public class DeleteCourseCommandHandler : IRequestHandler<DeleteCourseCommand, R
         {
             await _uow.BeginTransactionAsync(cancellationToken);
 
+            // First, delete all course enrollments
+            var enrollments = await _uow.CourseEnrollments.GetByCourseIdAsync(request.Id, cancellationToken);
+            foreach (var enrollment in enrollments)
+            {
+                _uow.CourseEnrollments.Delete(enrollment);
+            }
+
+            // Then delete the course itself
             _uow.Courses.Delete(course);
             await _uow.SaveChangesAsync(cancellationToken);
 
