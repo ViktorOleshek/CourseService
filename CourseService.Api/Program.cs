@@ -8,6 +8,8 @@ using CourseService.Persistence.Data;
 using Shared.Protos.User;
 using Shared.Protos.Auth;
 using Microsoft.EntityFrameworkCore;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -68,6 +70,37 @@ services.AddPersistence(configuration)
         .AddInfrastructure(configuration)
         .AddApplication()
         .AddApi(configuration);
+
+// Add OpenTelemetry
+services.AddOpenTelemetry()
+    .WithTracing(builder =>
+    {
+        builder
+            .SetResourceBuilder(ResourceBuilder.CreateDefault()
+                .AddService("CourseService", "1.0.0"))
+            .AddAspNetCoreInstrumentation(options =>
+            {
+                options.RecordException = true;
+                options.Filter = httpContext =>
+                {
+                    // Don't trace health checks
+                    return !httpContext.Request.Path.Value?.Contains("/health") == true;
+                };
+            })
+            .AddHttpClientInstrumentation()
+            .AddGrpcClientInstrumentation()
+            .AddSource("Grpc.AspNetCore.Server")
+            .AddSource("Grpc.Net.Client")
+            .AddEntityFrameworkCoreInstrumentation(options =>
+            {
+                options.SetDbStatementForText = true;
+                options.SetDbStatementForStoredProcedure = true;
+            })
+            .AddOtlpExporter(options =>
+            {
+                options.Endpoint = new Uri(configuration["OTEL_EXPORTER_OTLP_ENDPOINT"] ?? "http://localhost:4317");
+            });
+    });
 
 var app = builder.Build();
 
